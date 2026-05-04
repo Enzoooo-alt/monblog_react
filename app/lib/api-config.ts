@@ -1,5 +1,5 @@
-export const API_BASE_URL = "https://www.ryanfonseca.fr/b2lp/api";
-export const APP_BASE_URL = "https://www.ryanfonseca.fr/b2lp";
+export const API_BASE_URL = "https://enzobourgin.fr/b2lp/api";
+export const APP_BASE_URL = "https://enzobourgin.fr/b2lp/";
 
 export const ENDPOINTS = {
   billets:        "/billets",

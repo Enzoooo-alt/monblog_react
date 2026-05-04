@@ -49,7 +49,8 @@ export class BilletService {
   /** GET /billets — liste tous les billets. Pas d'authentification requise. */
   static async fetchBillets(): Promise<Billet[]> {
     const res = await this.request(ENDPOINTS.billets, { cache: "no-store" });
-    const data = await res.json();
+    const json = await res.json();
+    const data = json.data || json;
     if (!Array.isArray(data)) throw new Error("Réponse API invalide");
     return data as Billet[];
   }
@@ -60,35 +61,32 @@ export class BilletService {
       auth: true,
       cache: "no-store",
     });
-    return res.json();
+    const json = await res.json();
+    return json.data || json;
   }
 
-  /** GET /user — récupère l'utilisateur connecté (id, nom, email). */
+  /** GET /user — récupère l'utilisateur connecté. */
   static async fetchCurrentUser(): Promise<CurrentUser> {
     const res = await this.request(ENDPOINTS.user, { auth: true, cache: "no-store" });
-    return res.json();
+    const json = await res.json();
+    return json.data || json;
   }
 
   /** POST /commentaires — soumet un nouveau commentaire. */
   static async postCommentaire(payload: {
     contenu: string;
-    date: string;
     billet_id: string | number;
-    user_id: number;
   }): Promise<void> {
     await this.request(ENDPOINTS.commentaires, {
       method: "POST",
       auth: true,
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        billet_id: payload.billet_id,
+        COM_CONTENU: payload.contenu
+      }),
     });
   }
 
-  /**
-   * POST /login via le proxy Next.js.
-   * Le proxy gère le CSRF côté serveur ; le browser appelle uniquement
-   * notre propre domaine (pas de CORS, pas de restriction cookie).
-   * Champ attendu par l'API : email (et non mail malgré le README).
-   */
   static async login(email: string, password: string): Promise<void> {
     const res = await fetch(PROXY_ENDPOINTS.login, {
       method: "POST",
@@ -100,8 +98,8 @@ export class BilletService {
       throw new Error(body.message ?? `Erreur ${res.status}`);
     }
     const data = await res.json();
-    if (!data.auth_token) throw new Error("Connexion échouée — token absent de la réponse.");
-    localStorage.setItem(TOKEN_KEY, data.auth_token);
+    if (!data.access_token) throw new Error("Connexion échouée — token absent de la réponse.");
+    localStorage.setItem(TOKEN_KEY, data.access_token);
   }
 
   /** Déconnecte l'utilisateur en supprimant le token du localStorage. */
@@ -111,17 +109,18 @@ export class BilletService {
 
   /**
    * POST /register via le proxy Next.js.
-   * Même logique que login : le CSRF est géré côté serveur.
-   */
-  /**
-   * POST /register via le proxy Next.js.
-   * Champ attendu par l'API : email (et non mail malgré le README).
+   * Champ attendu par l'API : email, et password_confirmation
    */
   static async register(name: string, email: string, password: string): Promise<void> {
     const res = await fetch(PROXY_ENDPOINTS.register, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, password }),
+      body: JSON.stringify({ 
+        name, 
+        email, 
+        password,
+        password_confirmation: password // Résout l'erreur de validation
+      }),
     });
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));

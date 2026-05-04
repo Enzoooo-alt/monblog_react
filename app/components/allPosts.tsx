@@ -4,21 +4,22 @@ import { formatDate } from "../lib/utils";
 import type { Billet } from "../types";
 
 function BilletCard({ billet, index }: { billet: Billet; index: number }) {
+  // Remplacer les minuscules par les majuscules comme le renvoie votre API
   const title   = billet.Titre ?? `Billet ${index + 1}`;
   const id      = String(billet.id ?? index + 1);
   const date    = billet.Date ? formatDate(billet.Date) : null;
   const excerpt = billet.Contenu ? billet.Contenu.slice(0, 160).trimEnd() + (billet.Contenu.length > 160 ? "…" : "") : null;
 
   return (
-    <article className="group relative rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:border-violet-200 hover:shadow-md">
+    <article className="group relative rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:border-blue-200 hover:shadow-md">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           {date && (
-            <time className="mb-2 block text-xs font-medium uppercase tracking-wide text-violet-500">
+            <time className="mb-2 block text-xs font-medium uppercase tracking-wide text-blue-500">
               {date}
             </time>
           )}
-          <h2 className="text-xl font-semibold text-slate-900 group-hover:text-violet-700 transition-colors leading-snug">
+          <h2 className="text-xl font-semibold text-slate-900 group-hover:text-blue-700 transition-colors leading-snug">
             {title}
           </h2>
           {excerpt && (
@@ -27,7 +28,7 @@ function BilletCard({ billet, index }: { billet: Billet; index: number }) {
             </p>
           )}
         </div>
-        <span className="flex-shrink-0 flex h-9 w-9 items-center justify-center rounded-full bg-violet-50 text-violet-400 group-hover:bg-violet-600 group-hover:text-white transition-all">
+        <span className="flex-shrink-0 flex h-9 w-9 items-center justify-center rounded-full bg-blue-50 text-blue-400 group-hover:bg-blue-600 group-hover:text-white transition-all">
           →
         </span>
       </div>
@@ -50,8 +51,8 @@ export default async function AllPosts() {
     <div>
       {/* Hero */}
       <div className="mb-12">
-        <div className="inline-flex items-center gap-2 rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-700 mb-4">
-          <span className="h-1.5 w-1.5 rounded-full bg-violet-500"></span>
+        <div className="inline-flex items-center gap-2 rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700 mb-4">
+          <span className="h-1.5 w-1.5 rounded-full bg-blue-500"></span>
           MonBlog
         </div>
         <h1 className="text-4xl font-bold text-slate-900 leading-tight">

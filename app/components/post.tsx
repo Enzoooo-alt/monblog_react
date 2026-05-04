@@ -15,7 +15,7 @@ function CommentaireItem({ commentaire }: { commentaire: Commentaire }) {
 
   return (
     <li className="flex gap-4 rounded-xl border border-slate-100 bg-slate-50 p-4">
-      <div className="flex-shrink-0 flex h-9 w-9 items-center justify-center rounded-full bg-violet-100 text-violet-700 text-xs font-bold">
+      <div className="flex-shrink-0 flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-blue-700 text-xs font-bold">
         {initials}
       </div>
       <div className="min-w-0 flex-1">
@@ -67,12 +67,9 @@ export default function Post() {
     setSubmitting(true);
     setSubmitError(null);
     try {
-      const today = new Date().toISOString().split("T")[0];
       await BilletService.postCommentaire({
         contenu: newComment.trim(),
-        date: today,
         billet_id: id,
-        user_id: currentUser.id,
       });
       setNewComment("");
       const updated = await BilletService.fetchBilletDetail(id);
@@ -103,7 +100,7 @@ export default function Post() {
     <div>
       <Link
         href="/"
-        className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-violet-600 transition-colors mb-8"
+        className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-blue-600 transition-colors mb-8"
       >
         ← Retour aux billets
       </Link>
@@ -117,7 +114,7 @@ export default function Post() {
         <article className="space-y-10">
           <header className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
             {date && (
-              <time className="mb-3 block text-xs font-semibold uppercase tracking-widest text-violet-500">
+              <time className="mb-3 block text-xs font-semibold uppercase tracking-widest text-blue-500">
                 {date}
               </time>
             )}
@@ -135,7 +132,7 @@ export default function Post() {
             <div className="flex items-center gap-3 mb-5">
               <h2 className="text-lg font-semibold text-slate-900">Commentaires</h2>
               {commentaires.length > 0 && (
-                <span className="rounded-full bg-violet-100 px-2.5 py-0.5 text-xs font-semibold text-violet-700">
+                <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
                   {commentaires.length}
                 </span>
               )}
@@ -161,7 +158,7 @@ export default function Post() {
                   onChange={(e) => setNewComment(e.target.value)}
                   placeholder="Écrire un commentaire…"
                   rows={3}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-400 resize-none"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none"
                 />
                 {submitError && (
                   <p className="text-xs text-red-600">{submitError}</p>
@@ -169,7 +166,7 @@ export default function Post() {
                 <button
                   type="submit"
                   disabled={submitting || !newComment.trim()}
-                  className="rounded-xl bg-violet-600 px-5 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-50 transition-colors"
+                  className="rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 transition-colors"
                 >
                   {submitting ? "Envoi…" : "Publier"}
                 </button>

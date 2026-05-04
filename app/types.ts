@@ -14,11 +14,11 @@ export type Commentaire = {
 
 export type CurrentUser = {
   id: number;
-  nom: string;
+  name: string;
   email: string;
+  is_admin: boolean;
 };
 
-// Réponse de GET /billets/{id} : billet avec ses commentaires imbriqués
 export type BilletDetail = Billet & {
   Commentaires?: Commentaire[];
 };
