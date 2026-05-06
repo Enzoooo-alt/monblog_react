@@ -36,10 +36,15 @@ export default function Header() {
         <nav className="flex items-center gap-3">
           {loggedIn ? (
             <>
-              <span className="flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 border border-blue-200">
+              {/* Le lien vers le profil remplace l'encart Connecté */}
+              <Link 
+                href="/profil"
+                className="flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors"
+                title="Modifier mes informations"
+              >
                 <span className="h-1.5 w-1.5 rounded-full bg-blue-500"></span>
-                Connecté
-              </span>
+                Mon Profil
+              </Link>
               <button
                 onClick={handleLogout}
                 className="rounded-lg border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-600 hover:border-red-200 hover:bg-red-50 hover:text-red-600 transition-all"

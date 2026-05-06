@@ -7,8 +7,11 @@ import { BilletService } from "../services/BilletService";
 import { formatDate } from "../lib/utils";
 import { isLoggedIn } from "../lib/auth";
 import type { BilletDetail, Commentaire, CurrentUser } from "../types";
+import AdminBilletActions from "./AdminBilletActions";
+import AdminCommentActions from "./AdminCommentActions";
 
-function CommentaireItem({ commentaire }: { commentaire: Commentaire }) {
+// Composant pour afficher un commentaire unique
+function CommentaireItem({ commentaire, isAdmin }: { commentaire: Commentaire; isAdmin: boolean }) {
   const auteur = commentaire.Auteur ?? "Anonyme";
   const date = commentaire.Date ? formatDate(commentaire.Date) : null;
   const initials = auteur.slice(0, 2).toUpperCase();
@@ -19,9 +22,13 @@ function CommentaireItem({ commentaire }: { commentaire: Commentaire }) {
         {initials}
       </div>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-3 mb-1">
-          <span className="text-sm font-semibold text-slate-800">{auteur}</span>
-          {date && <time className="text-xs text-slate-400">{date}</time>}
+        <div className="flex items-center justify-between mb-1">
+          <div className="flex items-center gap-3">
+            <span className="text-sm font-semibold text-slate-800">{auteur}</span>
+            {date && <time className="text-xs text-slate-400">{date}</time>}
+          </div>
+          {/* Affiche le bouton supprimer si admin */}
+          {isAdmin && commentaire.id && <AdminCommentActions commentId={commentaire.id} />}
         </div>
         <p className="text-sm text-slate-600 leading-relaxed">{commentaire.Contenu}</p>
       </div>
@@ -95,6 +102,9 @@ export default function Post() {
 
   const date = billet?.Date ? formatDate(billet.Date) : null;
   const commentaires: Commentaire[] = billet?.Commentaires ?? [];
+  
+  // Vérifie si l'utilisateur actuel est admin
+  const isAdmin = BilletService.isAdmin(currentUser);
 
   return (
     <div>
@@ -107,22 +117,36 @@ export default function Post() {
 
       {errorMessage ? (
         <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-red-800">
-          <p className="font-semibold">Impossible de charger le billet</p>
+          <p className="font-semibold">Erreur</p>
           <p className="mt-1 text-sm opacity-80">{errorMessage}</p>
         </div>
       ) : billet && (
         <article className="space-y-10">
-          <header className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-            {date && (
-              <time className="mb-3 block text-xs font-semibold uppercase tracking-widest text-blue-500">
-                {date}
-              </time>
-            )}
-            <h1 className="text-3xl font-bold text-slate-900 leading-tight">
-              {billet.Titre ?? "Billet sans titre"}
-            </h1>
+          <header className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm relative">
+            <div className="flex justify-between items-start">
+              <div>
+                {date && (
+                  <time className="mb-3 block text-xs font-semibold uppercase tracking-widest text-blue-500">
+                    {date}
+                  </time>
+                )}
+                <h1 className="text-3xl font-bold text-slate-900 leading-tight">
+                  {billet.Titre ?? "Billet sans titre"}
+                </h1>
+              </div>
+
+              {/* Actions d'administration du billet */}
+              {isAdmin && (
+                <AdminBilletActions
+                  billetId={id}
+                  titreActuel={billet.Titre ?? ""}
+                  contenuActuel={billet.Contenu ?? ""}
+                />
+              )}
+            </div>
+
             {billet.Contenu && (
-              <p className="mt-6 text-slate-600 leading-relaxed text-base border-t border-slate-100 pt-6">
+              <p className="mt-8 text-slate-600 leading-relaxed text-base border-t border-slate-100 pt-6">
                 {billet.Contenu}
               </p>
             )}
@@ -145,7 +169,7 @@ export default function Post() {
             ) : (
               <ul className="space-y-3">
                 {commentaires.map((c, i) => (
-                  <CommentaireItem key={String(c.id ?? i)} commentaire={c} />
+                  <CommentaireItem key={String(c.id ?? i)} commentaire={c} isAdmin={isAdmin} />
                 ))}
               </ul>
             )}

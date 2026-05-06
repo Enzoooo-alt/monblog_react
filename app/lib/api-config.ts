@@ -1,10 +1,14 @@
-export const API_BASE_URL = "https://enzobourgin.fr/b2lp/api";
+export const API_BASE_URL = typeof window !== "undefined" 
+  ? "/api-backend" 
+  : "https://enzobourgin.fr/b2lp/api";
+
 export const APP_BASE_URL = "https://enzobourgin.fr/b2lp/";
 
 export const ENDPOINTS = {
   billets:        "/billets",
-  billetDetail:   (id: string) => `/billets/${id}`,
+  billetDetail:   (id: string | number) => `/billets/${id}`,
   commentaires:   "/commentaires",
+  commentaireDetail: (id: string | number) => `/commentaires/${id}`,
   user:           "/user",
   login:          "/login",
   logout:         "/user/logout",

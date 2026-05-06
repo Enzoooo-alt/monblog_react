@@ -47,6 +47,8 @@ export class BilletService {
   // -------------------------------------------------------------------------
 
   /** GET /billets — liste tous les billets. Pas d'authentification requise. */
+
+  /** GET /billets/{id} — récupère un billet et ses commentaires. Authentification requise. */
   static async fetchBillets(): Promise<Billet[]> {
     const res = await this.request(ENDPOINTS.billets, { cache: "no-store" });
     const json = await res.json();
@@ -58,7 +60,7 @@ export class BilletService {
   /** GET /billets/{id} — récupère un billet et ses commentaires. Authentification requise. */
   static async fetchBilletDetail(id: string): Promise<BilletDetail> {
     const res = await this.request(ENDPOINTS.billetDetail(id), {
-      auth: true,
+      auth: true, 
       cache: "no-store",
     });
     const json = await res.json();
@@ -70,6 +72,20 @@ export class BilletService {
     const res = await this.request(ENDPOINTS.user, { auth: true, cache: "no-store" });
     const json = await res.json();
     return json.data || json;
+  }
+
+   /** PUT /user — met à jour les informations de l'utilisateur connecté. */
+  static async updateUser(data: { name: string; email: string; password?: string; password_confirmation?: string }): Promise<void> {
+    const res = await this.request(ENDPOINTS.user, {
+      method: "PUT",
+      auth: true,
+      body: JSON.stringify(data),
+    });
+    
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || "Erreur lors de la mise à jour du profil.");
+    }
   }
 
   /** POST /commentaires — soumet un nouveau commentaire. */
@@ -87,6 +103,39 @@ export class BilletService {
     });
   }
 
+  /** DELETE /api/commentaires/{id} — Supprimer un commentaire (admin requis) */
+  static async deleteCommentaire(id: string | number): Promise<void> {
+    await this.request(ENDPOINTS.commentaireDetail(id), {
+      method: "DELETE",
+      auth: true,
+    });
+  }
+
+  /** DELETE /api/billets/{id} — Supprimer un billet (admin requis) */
+  static async deleteBillet(id: string | number): Promise<void> {
+    await this.request(ENDPOINTS.billetDetail(id), {
+      method: "DELETE",
+      auth: true,
+    });
+  }
+
+  /** PUT /api/billets/{id} — Modifier un billet (admin requis) */
+  static async updateBillet(
+    id: string | number,
+    payload: { BIL_TITRE?: string; BIL_CONTENU?: string }
+  ): Promise<void> {
+    await this.request(ENDPOINTS.billetDetail(id), {
+      method: "PUT",
+      auth: true,
+      body: JSON.stringify(payload),
+    });
+  }
+
+  /** Vérifie si l'utilisateur est administrateur */
+  static isAdmin(user: CurrentUser | null | undefined): boolean {
+    if (!user) return false;
+    return user.is_admin === true;
+  }
   static async login(email: string, password: string): Promise<void> {
     const res = await fetch(PROXY_ENDPOINTS.login, {
       method: "POST",
