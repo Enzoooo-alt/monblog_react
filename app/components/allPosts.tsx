@@ -4,11 +4,12 @@ import { formatDate } from "../lib/utils";
 import type { Billet } from "../types";
 
 function BilletCard({ billet, index }: { billet: Billet; index: number }) {
-  // Remplacer les minuscules par les majuscules comme le renvoie votre API
   const title   = billet.Titre ?? `Billet ${index + 1}`;
   const id      = String(billet.id ?? index + 1);
   const date    = billet.Date ? formatDate(billet.Date) : null;
-  const excerpt = billet.Contenu ? billet.Contenu.slice(0, 160).trimEnd() + (billet.Contenu.length > 160 ? "…" : "") : null;
+  const excerpt = billet.Contenu
+    ? billet.Contenu.slice(0, 160).trimEnd() + (billet.Contenu.length > 160 ? "…" : "")
+    : null;
 
   return (
     <article className="group relative rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:border-blue-200 hover:shadow-md">
@@ -26,6 +27,20 @@ function BilletCard({ billet, index }: { billet: Billet; index: number }) {
             <p className="mt-2 text-sm text-slate-500 leading-relaxed line-clamp-2">
               {excerpt}
             </p>
+          )}
+
+          {/* Catégories */}
+          {billet.Categories && billet.Categories.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 mt-3">
+              {billet.Categories.map((cat) => (
+                <span
+                  key={cat.id}
+                  className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-600 border border-blue-100"
+                >
+                  {cat.Nom}
+                </span>
+              ))}
+            </div>
           )}
         </div>
         <span className="flex-shrink-0 flex h-9 w-9 items-center justify-center rounded-full bg-blue-50 text-blue-400 group-hover:bg-blue-600 group-hover:text-white transition-all">
@@ -49,18 +64,13 @@ export default async function AllPosts() {
 
   return (
     <div>
-      {/* Hero */}
       <div className="mb-12">
         <div className="inline-flex items-center gap-2 rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700 mb-4">
           <span className="h-1.5 w-1.5 rounded-full bg-blue-500"></span>
           MonBlog
         </div>
-        <h1 className="text-4xl font-bold text-slate-900 leading-tight">
-          Derniers billets
-        </h1>
-        <p className="mt-3 text-slate-500 text-lg">
-          Retrouvez ici des articles publiés
-        </p>
+        <h1 className="text-4xl font-bold text-slate-900 leading-tight">Derniers billets</h1>
+        <p className="mt-3 text-slate-500 text-lg">Retrouvez ici des articles publiés</p>
       </div>
 
       {errorMessage ? (

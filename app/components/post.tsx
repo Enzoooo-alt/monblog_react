@@ -10,7 +10,6 @@ import type { BilletDetail, Commentaire, CurrentUser } from "../types";
 import AdminBilletActions from "./AdminBilletActions";
 import AdminCommentActions from "./AdminCommentActions";
 
-// Composant pour afficher un commentaire unique
 function CommentaireItem({ commentaire, isAdmin }: { commentaire: Commentaire; isAdmin: boolean }) {
   const auteur = commentaire.Auteur ?? "Anonyme";
   const date = commentaire.Date ? formatDate(commentaire.Date) : null;
@@ -27,7 +26,6 @@ function CommentaireItem({ commentaire, isAdmin }: { commentaire: Commentaire; i
             <span className="text-sm font-semibold text-slate-800">{auteur}</span>
             {date && <time className="text-xs text-slate-400">{date}</time>}
           </div>
-          {/* Affiche le bouton supprimer si admin */}
           {isAdmin && commentaire.id && <AdminCommentActions commentId={commentaire.id} />}
         </div>
         <p className="text-sm text-slate-600 leading-relaxed">{commentaire.Contenu}</p>
@@ -74,10 +72,7 @@ export default function Post() {
     setSubmitting(true);
     setSubmitError(null);
     try {
-      await BilletService.postCommentaire({
-        contenu: newComment.trim(),
-        billet_id: id,
-      });
+      await BilletService.postCommentaire({ contenu: newComment.trim(), billet_id: id });
       setNewComment("");
       const updated = await BilletService.fetchBilletDetail(id);
       setBillet(updated);
@@ -102,8 +97,6 @@ export default function Post() {
 
   const date = billet?.Date ? formatDate(billet.Date) : null;
   const commentaires: Commentaire[] = billet?.Commentaires ?? [];
-  
-  // Vérifie si l'utilisateur actuel est admin
   const isAdmin = BilletService.isAdmin(currentUser);
 
   return (
@@ -133,14 +126,28 @@ export default function Post() {
                 <h1 className="text-3xl font-bold text-slate-900 leading-tight">
                   {billet.Titre ?? "Billet sans titre"}
                 </h1>
+
+                {/* Catégories */}
+                {billet.Categories && billet.Categories.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-3">
+                    {billet.Categories.map((cat) => (
+                      <span
+                        key={cat.id}
+                        className="rounded-full bg-blue-100 px-3 py-0.5 text-xs font-semibold text-blue-700"
+                      >
+                        {cat.Nom}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
 
-              {/* Actions d'administration du billet */}
               {isAdmin && (
                 <AdminBilletActions
                   billetId={id}
                   titreActuel={billet.Titre ?? ""}
                   contenuActuel={billet.Contenu ?? ""}
+                  categoriesActuelles={billet.Categories ?? []}
                 />
               )}
             </div>
@@ -174,7 +181,6 @@ export default function Post() {
               </ul>
             )}
 
-            {/* Formulaire d'ajout de commentaire */}
             {currentUser && (
               <form onSubmit={handleSubmitComment} className="mt-6 space-y-3">
                 <textarea
@@ -184,9 +190,7 @@ export default function Post() {
                   rows={3}
                   className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none"
                 />
-                {submitError && (
-                  <p className="text-xs text-red-600">{submitError}</p>
-                )}
+                {submitError && <p className="text-xs text-red-600">{submitError}</p>}
                 <button
                   type="submit"
                   disabled={submitting || !newComment.trim()}
